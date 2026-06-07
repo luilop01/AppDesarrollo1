@@ -1,0 +1,2005 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Cartera de Seguros</title>
+    <link rel="preconnect" href="https://fonts.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.18/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    
+</head>
+<body>
+
+
+<div id="app-splash-screen" class="app-splash-overlay">
+    <div class="splash-content">
+        <div class="splash-spinner"></div>
+        <div class="splash-title">SISTEMA INTEGRAL CRM</div>
+        <div class="splash-subtitle">Iniciando módulos y sincronizando carteras...</div>
+    </div>
+</div>
+
+
+    <div class="sidebar">
+        <h2>Menú Principal</h2>
+
+        <div id="current-user-info" style="
+                color: #fff; 
+                font-size: 0.9rem; 
+                margin-bottom: 20px; 
+                padding-bottom: 10px; 
+                border-bottom: 1px solid rgba(255,255,255,0.2);
+                display: none; /* Se mostrará con flex en JS */
+                align-items: center;
+                gap: 5px;
+                ">
+        </div>
+
+        <button id="nav-dashboard">Dashboard y KPIs</button>
+        <button id="nav-budget" class="sidebar-button">Dashboard de Presupuesto</button>
+        <button id="nav-createbudget" class="sidebar-button">Crear Presupuesto</button>
+        <button id="nav-agent-management">Gestion General de Agentes</button>
+        <button id="nav-clients">Gestión de Clientes</button>
+        <button id="nav-insurers">Gestión de Aseguradoras</button>
+        <button id="nav-policies">Gestión General de Pólizas</button>
+        <button id="nav-reciepts-section">Gestion General de Recibos</button>
+        <button id="nav-superi">Reportes SuperIntendencia</button>
+        <button id="nav-resources"> Recursos Adicionales</button>
+        <button id="nav-logout"> Cerrar Seccion</button>
+
+
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Sistema de Gestión de Cartera de Seguros</h1>
+        </header>
+
+        <div id="message-box"></div>
+        
+        <div id="dashboard-section" class="section active">
+            <h2>Dashboard y KPIs</h2>
+            <div class="filters-container">
+                <h3>Filtros y Reportes</h3>
+                <div class="filters-grid">
+                    <div>
+                        <label for="filter-ramo">Ramo (Selec. Mult.)</label>
+                        <select id="filter-ramo" multiple>
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-year">Año de Pago de Recibos</label>
+                        <select id="filter-year">
+                            <option value="actual">Año Actual</option>
+                            <option value="anterior">Año Anterior</option>
+                            <option value="previo">Año Previo</option>
+                            <option value="todos" selected>Todos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-insurer">Aseguradora</label>
+                        <select id="filter-insurer">
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-client">Cliente</label>
+                        <select id="filter-client">
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-type">Tipo de Póliza</label>
+                        <select id="filter-type">
+                            <option value="todos">Todos</option>
+                            <option value="Individual">Individual</option>
+                            <option value="Colectiva">Colectiva</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-status">Estatus</label>
+                        <select id="filter-status">
+                            <option value="todos" selected>Todos</option>
+                            <option value="Vigente" >Vigente</option>
+                            <option value="Vencida">Vencida</option>
+                            <option value="Anulado">Anulada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-dashboard-group">Grupo</label>
+                        <select id="filter-dashboard-group">
+                            <option value="todos">Todos los Grupos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-agent">Agente</label>
+                        <select id="filter-agent">
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button id="pdf-report-btn" class="button-primary">
+                            <i class="fas fa-file-pdf"></i> Reporte del Dashboard
+                        </button>
+                    </div>
+                </div>
+                <hr>           
+
+                <div class="kpi-grid">
+                    <div class="kpi-container">
+                        <div class="kpi-title">Total de Clientes</div>
+                        <div class="kpi-value" id="kpi-clients">0</div>
+                    </div>
+                    <div class="kpi-container">
+                        <div class="kpi-title">Total de Pólizas</div>
+                        <div class="kpi-value" id="kpi-policies">0</div>
+                    </div>
+                    <div class="kpi-container">
+                        <div class="kpi-title">Total de Aseguradoras</div>
+                        <div class="kpi-value" id="kpi-insurers">0</div>
+                    </div>
+                    <div class="kpi-container">
+                        <div class="kpi-title">Valor Total de Primas</div>
+                        <div class="kpi-value" id="kpi-premiums">$0.00</div>
+                    </div>
+                    
+                    <div class="kpi-container" style="border-left: 4px solid #28a745;">
+                        <div class="kpi-title">Monto de Recibos Pagados</div>
+                        <div class="kpi-value" id="kpi-paid-receipts">$0.00</div>
+                    </div>
+
+                    <div class="kpi-container" style="border-left: 4px solid #17a2b8;">
+                        <div class="kpi-title">Total de Comisiones</div>
+                        <div class="kpi-value" id="kpi-commissions">$0.00</div>
+                    </div>
+                    
+                    <div class="kpi-container" style="border-left: 4px solid #ffc107;">
+                        <div class="kpi-title">Comisión de Agentes</div>
+                        <div class="kpi-value" id="kpi-agents-commissions">$0.00</div>
+                    </div>
+                </div>
+
+                <div id="data-version-info" style="font-size:0.75rem; text-align: right; margin-top: -1rem; margin-bottom: 0rem;"></div>
+
+                <div class="graphics-dash-grid">
+                    <div class="chart-container">
+                        <h5>Prima Recibo Pagado por Ramo</h5>
+                        <canvas id="primaRamoChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h5>Prima Recibo Pagado por Aseguradora</h5>
+                        <canvas id="primaAseguradoraChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h5>Comisión por Recibo Pagado por Ramo</h5>
+                        <canvas id="comisionRamoChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h5>Comisión por Recibo Pagado por Aseguradora</h5>
+                        <canvas id="comisionAseguradoraChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h5>Prima Recibo Pagado por Año</h5>
+                        <canvas id="primaAnualChart"></canvas> 
+                    </div>
+                    
+                </div>
+
+                <div class="graphics-dash-grid">
+                        <div class="chart-container">
+                            <h5>Prima Recibo Pagado por Status de poliza</h5>
+                            <canvas id="primaReciboStPoliza"></canvas> 
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h5>Prima Total por Estatus de Recibo</h5>
+                            <canvas id="primaEstatusRcbChart"></canvas>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h5>Prima Recibo Pagado por Tipo de Póliza</h5>
+                            <canvas id="primaTipoPolizaChart"></canvas> 
+                        </div>
+                        
+                        <div class="chart-container" style="background-color: transparent; box-shadow: none;">
+                            </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="budget-dashboard-section" class="section">
+            <h2>Dashboard de Presupuesto</h2>
+
+            <div class="budget-filters">
+
+            <div style="text-align: right; margin-bottom: 10px; margin-top: 25px;" id="budget-pdf-button-container">
+                <button class="action-btn" id="btn-budget-GenPdf" style="background-color: #347fc5; color: white;">
+                    <i class="fas fa-file-pdf"></i> Imprimir Reporte PDF
+                </button>
+            </div>
+
+                <div class="budget-filter-group">
+                    <label for="budget-filter-ramo">Ramo:</label>
+                    <select id="budget-filter-ramo">
+                        <option value="Todos">Todos</option>
+                    </select>
+                </div>
+                <div class="budget-filter-group">
+                    <label for="budget-filter-insurer">Aseguradora:</label>
+                    <select id="budget-filter-insurer">
+                        <option value="Todos">Todos</option>
+                    </select>
+                </div>
+                <div class="budget-filter-group">
+                    <label for="budget-filter-type">Tipo:</label>
+                    <select id="budget-filter-type">
+                        <option value="Todos">Todos</option>
+                        <option value="Individual">Individual</option>
+                        <option value="Colectiva">Colectiva</option>
+                    </select>
+                </div>
+                <div class="budget-filter-group">
+                    <label for="budget-filter-agrupacion">Grupo:</label>
+                    <select id="budget-filter-agrupacion">
+                        <option value="Todos">Todos</option>
+                    </select>
+                </div>
+                <div class="budget-filter-group">
+                    <label for="budget-filter-agent">Agente:</label>
+                    <select id="budget-filter-agent">
+                        <option value="Todos">Todos</option>
+                    </select>
+                </div>
+                <div class="budget-filter-group">
+                    <label for="budget-filter-year">Año de pago:</label>
+                    <select id="budget-filter-year">
+                        <option value="Todos">Todos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="budget-kpi-container" style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px; width: 100%;">
+                
+                <div class="budget-kpi-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                    <div class="kpi-card" style="border-left: 3px solid #004d99; padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Meta Prima Anual</p>
+                        <p class="kpi-value" id="kpi-budget-anual" style="font-size: 0.95rem; font-weight: bold; margin: 0; color: #111;">$0.00</p>
+                    </div>
+                    <div class="kpi-card" style="border-left: 3px solid #0073e6; padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Prima Real (Cobrado)</p>
+                        <p class="kpi-value" id="kpi-pagado-prima-anual" style="font-size: 0.95rem; font-weight: bold; margin: 0; color: #111;">$0.00</p>
+                    </div>
+                    <div class="kpi-card" id="porcentaje-ejecucion-card" style="padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Ejecución Prima</p>
+                        <p class="kpi-value" id="kpi-presupuesto-variacion" style="font-size: 0.95rem; font-weight: bold; margin: 0;">0.00%</p>
+                    </div>
+                </div>
+
+                <div class="budget-kpi-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                    <div class="kpi-card" style="border-left: 3px solid #117a8b; padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Meta Comisión Recibida</p>
+                        <p class="kpi-value" id="kpi-budget-meta-comision-recibida" style="font-size: 0.95rem; font-weight: bold; margin: 0; color: #111;">$0.00</p>
+                    </div>
+                    <div class="kpi-card" style="border-left: 3px solid #17a2b8; padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Comisión Real Recibida</p>
+                        <p class="kpi-value" id="kpi-budget-comision-recibida" style="font-size: 0.95rem; font-weight: bold; margin: 0; color: #111;">$0.00</p>
+                    </div>
+                    <div class="kpi-card" id="comision-recibida-variacion-card" style="padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Variación Comisión</p>
+                        <p class="kpi-value" id="kpi-budget-comision-recibida-variacion" style="font-size: 0.95rem; font-weight: bold; margin: 0;">0.00%</p>
+                    </div>
+                </div>
+
+                <div class="budget-kpi-row" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                    <div class="kpi-card" style="border-left: 3px solid #d39e00; padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Meta Comisión Agentes</p>
+                        <p class="kpi-value" id="kpi-budget-meta-comision-agentes" style="font-size: 0.95rem; font-weight: bold; margin: 0; color: #111;">$0.00</p>
+                    </div>
+                    <div class="kpi-card" style="border-left: 3px solid #ffc107; padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Comisión Real Agentes</p>
+                        <p class="kpi-value" id="kpi-budget-comision-agentes" style="font-size: 0.95rem; font-weight: bold; margin: 0; color: #111;">$0.00</p>
+                    </div>
+                    <div class="kpi-card" id="comision-agentes-variacion-card" style="padding: 4px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <p class="kpi-label" style="font-size: 0.72rem; margin: 0; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Variación Agentes</p>
+                        <p class="kpi-value" id="kpi-budget-comision-agentes-variacion" style="font-size: 0.95rem; font-weight: bold; margin: 0;">0.00%</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="chart-container">
+                <canvas id="budgetChart"></canvas>
+            </div>
+        </div>
+
+        <div id="general-annual-budget-creating" class="view-content" style="display: none;">
+            
+            <div id="budget-strategy-selector">
+                <h2 class="text-center my-5">Configuración de Presupuesto Anual</h2>
+                
+                <div class="row justify-content-center gx-4 gy-4">
+                    
+                    <div class="col-md-5">
+                        <div id="card-strategy-manual" class="card shadow-sm border-primary text-center p-4 h-100" style="cursor:pointer; transition: transform 0.2s;">
+                            <i class="fas fa-edit fa-3x text-primary mb-3"></i>
+                            <h3>Configuración Manual</h3>
+                            <p class="text-muted">Usted define cada meta segmento por segmento de manera detallada.</p>
+                            <button class="btn btn-primary mt-auto">Seleccionar</button>
+                        </div>
+                    </div>
+
+                    <div class="w-100 d-md-none" style="height: 30px;"></div>
+
+                    <div class="col-md-5">
+                        <div id="card-strategy-suggested" class="card shadow-sm border-success text-center p-4 h-100" style="cursor:pointer; transition: transform 0.2s;">
+                            <i class="fas fa-magic fa-3x text-success mb-3"></i>
+                            <h3>Sugerido por Sistema</h3>
+                            <p class="text-muted">El sistema proyecta metas automáticamente basadas en su historial.</p>
+                            <button class="btn btn-success mt-auto">Seleccionar</button>
+                        </div>
+                    </div>
+
+                    <div class="w-100 d-md-none" style="height: 30px;"></div>
+
+                    <div class="col-md-5">
+                        <div id="card-Closed-Budgets-Section" class="card shadow-sm border-success text-center p-4 h-100" style="cursor:pointer; transition: transform 0.2s;">
+                            <i class="fas fa-chart-pie fa-3x text-success mb-3"></i>
+                            <h3>Budget Cerrado</h3>
+                            <p class="text-muted">Seccion Informativa del Budget Cerrado.</p>
+                            <button class="btn btn-closedBudgetStats mt-auto">Seleccionar</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="annual-manual-budget-creating" style="display: none;">
+                <h2>Carga de Nuevo Presupuesto</h2>
+
+                <button id="btn-back-to-lobby" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver al Selector
+                </button>
+
+                <div class="kpi-group row"> 
+                    
+                    <div class="kpi-card"> 
+                        <h4>Presupuesto Acumulado</h4>
+                        <p id="kpi-prima-total">$0.00</p> 
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <h4>Comisiones Objetivo a Recibir</h4>
+                        <p id="kpi-comision-objetivo">$0.00</p>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <h4>Segmentos Guardados</h4>
+                        <p id="kpi-segmentos-creados">0</p>
+                    </div>
+                    
+                </div>
+
+                <div class="row mb-4"> 
+                    <div class="col-md-4">
+                        <label for="annual-budget-commission-goal">Comisión Objetivo Anual a Recibir(%)</label>
+                        <div class="input-group">
+                            <input type="number" id="annual-budget-commission-goal" class="form-control" min="0" max="100" value="0" step="0.01">
+                            <div class="input-group-append">
+                                <span class="input-group-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="segment-filters-row row">
+                    <div class="filter-col col-md-2">
+                        <label for="annual-budget-year">Año</label>
+                        <select id="annual-budget-year" class="form-control"></select>
+                    </div>
+
+                    <div class="filter-col col-md-2">
+                        <label for="annual-budget-agent">Agente</label>
+                        <select id="annual-budget-agent" class="form-control"></select>
+                    </div>
+
+                    <div class="filter-col col-md-2">
+                        <label for="annual-budget-group">Agrupación</label>
+                        <input type="text" id="annual-budget-group" class="form-control" readonly 
+                            placeholder="Grupo del agente" style="background-color: #e9ecef;">
+                    </div>
+
+                    <div class="filter-col col-md-2">
+                        <label for="annual-budget-insurer">Aseguradora</label>
+                        <select id="annual-budget-insurer" class="form-control"></select>
+                    </div>
+
+                    <div class="filter-col col-md-2">
+                        <label for="annual-budget-ramo">Ramo</label>
+                        <select id="annual-budget-ramo" class="form-control"></select>
+                    </div>
+
+                    <div class="filter-col col-md-2">
+                        <label for="annual-budget-type">Tipo de Póliza</label>
+                        <select id="annual-budget-type" class="form-control"></select>
+                    </div>
+                </div>
+
+                <div id="monthly-prima-section">
+                    <h4>Primas Mensuales</h4>
+                    
+                    <div class="monthly-inputs-row row">
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-jan">Enero</label>
+                            <input type="number" id="prima-jan" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-feb">Febrero</label>
+                            <input type="number" id="prima-feb" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-mar">Marzo</label>
+                            <input type="number" id="prima-mar" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="monthly-inputs-row row">
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-apr">Abril</label>
+                            <input type="number" id="prima-apr" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-may">Mayo</label>
+                            <input type="number" id="prima-may" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-jun">Junio</label>
+                            <input type="number" id="prima-jun" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="monthly-inputs-row row">
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-jul">Julio</label>
+                            <input type="number" id="prima-jul" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-aug">Agosto</label>
+                            <input type="number" id="prima-aug" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-sep">Septiembre</label>
+                            <input type="number" id="prima-sep" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="monthly-inputs-row row">
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-oct">Octubre</label>
+                            <input type="number" id="prima-oct" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-nov">Noviembre</label>
+                            <input type="number" id="prima-nov" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                        <div class="monthly-input-group col-md-4">
+                            <label for="prima-dec">Diciembre</label>
+                            <input type="number" id="prima-dec" class="form-control monthly-prima-input" min="0" value="0.00" step="0.01">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="save-segment-button-container" style="text-align: right; margin-bottom: 30px;">
+                    <button id="save-segment-btn" class="btn btn-primary" disabled>Guardar Segmento</button>
+                </div>
+
+                <div class="row mt-4 mb-5">
+                    <div class="col-12 text-center">
+                        <button id="close-annual-budget-btn" class="btn btn-lg btn-success" disabled>
+                            <i class="fas fa-lock"></i> Cerrar y Finalizar Presupuesto
+                        </button>
+                    </div>
+                </div>           
+
+                <div class="row">
+                    <div class="col-12">
+                        <h4 style="margin-top: 30px;">Segmentos de Presupuesto Creados</h4>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Año</th>
+                                        <th>Aseguradora</th>
+                                        <th>Grupo</th>
+                                        <th>Agentes</th>
+                                        <th>Ramo</th>
+                                        <th>Tipo</th>
+                                        <th>Prima Total</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="annual-budget-segments-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="closed-budget-history-section">
+                    <h3>📊 Historial de Presupuestos Finalizados</h3>
+                    <div id="closed-budget-summary-container">
+                    </div>
+                </div>
+
+            </div>    
+
+            <div id="annual-suggested-budget-creating" style="display: none;">
+                
+                <div class="card bg-light p-3 mb-4 shadow-sm border-0">
+                    <div class="row align-items-end">
+                        <div class="col-md-3">
+                            <label for="bsg-inflation-input" class="form-label small fw-bold text-muted">
+                                <i class="fas fa-chart-line"></i> Inflación Proyectada (%)
+                            </label>
+                            <input type="number" id="bsg-inflation-input" class="form-control form-control-sm" value="5.0" step="0.1">
+                        </div>
+                        <div class="col-md-9 text-end"> <button id="btn-back-from-suggested" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> Volver al Selector
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white p-4 shadow-sm border">
+                    <div class="mb-3 text-center">
+                        <h5 class="fw-bold text-dark mb-1">
+                            <i class="fas fa-rocket text-primary"></i> Generar Proyección para Próximo Año
+                        </h5>
+                        <p class="text-muted small">Seleccione la dimensión para visualizar el comparativo.</p>
+                    </div>
+
+                    <div id="bsg-action-buttons-container" style="display: flex !important; flex-direction: row !important; gap: 8px !important; width: 100% !important;">
+                        
+                        <div style="flex: 1 !important;">
+                            <button id="btn-generate-projection" class="btn btn-dark w-100 fw-bold shadow-sm py-2 px-1" style="white-space: nowrap !important; font-size: 0.85rem;">
+                                <i class="fas fa-shield-alt"></i> Asegurador
+                            </button>
+                        </div>
+
+                        <div style="flex: 1 !important;">
+                            <button id="btn-generate-by-ramo" class="btn btn-dark w-100 fw-bold shadow-sm py-2 px-1" style="white-space: nowrap !important; font-size: 0.85rem;">
+                                <i class="fas fa-list-ul"></i> Ramos
+                            </button>
+                        </div>
+
+                        <div style="flex: 1 !important;">
+                            <button id="btn-generate-by-group" class="btn btn-dark w-100 fw-bold shadow-sm py-2 px-1" style="white-space: nowrap !important; font-size: 0.85rem;">
+                                <i class="fas fa-users"></i> Grupo
+                            </button>
+                        </div> 
+
+                        <div class="mt-3">
+                            <button id="btn-save-final-budget" class="btn btn-success btn-lg w-100 fw-bold shadow py-3">
+                                <i class="fas fa-save"></i> Cerrar Presupuesto Proyectado
+                            </button>
+                        </div>        
+
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div id="bsg-audit-report-container" class="mt-4 mb-4" style="display: flex; flex-wrap: wrap; gap: 15px;">
+                    
+                    <div style="flex: 1; min-width: 220px;">
+                        <div class="card border-0 shadow-sm bg-light text-center p-3 border-start border-4 border-secondary">
+                            <small class="text-uppercase fw-bold text-muted" style="font-size: 0.7rem;">
+                                <i class="fas fa-history me-1"></i> Base Histórica (2026)
+                            </small>
+                            <div id="audit-val-base" class="h5 fw-bold mb-0 text-dark">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div style="flex: 1; min-width: 220px;">
+                        <div class="card border-0 shadow-sm bg-white border text-center p-3 border-start border-4 border-primary">
+                            <small class="text-uppercase fw-bold text-primary" style="font-size: 0.7rem;">
+                                <i class="fas fa-chart-line me-1"></i> Meta Proyectada
+                            </small>
+                            <div id="audit-val-meta" class="h5 fw-bold mb-0 text-primary">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div style="flex: 1; min-width: 220px;">
+                        <div class="card border-0 shadow-sm bg-dark text-white text-center p-3 border-start border-4 border-info">
+                            <small class="text-uppercase fw-bold text-info" style="font-size: 0.7rem;">
+                                <i class="fas fa-file-invoice-dollar me-1"></i> Efectivo a Guardar
+                            </small>
+                            <div id="audit-val-save" class="h5 fw-bold mb-0 text-info">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="w-100 text-end mt-1">
+                        <span id="audit-diff-badge" class="badge rounded-pill px-3 py-2 border shadow-sm" style="font-size: 0.85rem; font-weight: 600;">
+                            Diferencia: <span id="audit-val-diff">$0.00</span>
+                        </span>
+                    </div>
+                </div>
+
+                <hr>
+
+
+                <div id="summary-insurers-container" class="animate__animated animate__fadeIn">
+                    </div>
+
+            </div>
+
+            <div id="closed-budget-report-dashboard" class="p-4" style="display: none;">
+                
+                <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3 bg-white p-3 rounded shadow-sm border">
+                    
+                    <div class="d-flex align-items-center">
+                        <button id="btn-back-to-budget-lobby" class="btn btn-sm btn-circle btn-light shadow-sm me-3">
+                            <i class="fas fa-chevron-left text-primary"></i>
+                        </button>
+                        <div>
+                            <h5 class="mb-0 font-weight-bold text-gray-800">
+                                Análisis Informativo: Budget <span id="display-budget-year" class="text-primary">2027</span>
+                            </h5>
+                            <p class="text-muted mb-0 small">Revisión de metas antes de la activación oficial.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 ms-auto">
+                        
+                        <div class="d-flex gap-2 pe-3 border-end">
+                            <select id="f-main-insur" class="form-select form-select-sm border-primary custom-filter-width">
+                                <option value="ALL">Aseguradora: Todas</option>
+                            </select>
+                            <select id="f-main-ramos" class="form-select form-select-sm border-success custom-filter-width">
+                                <option value="ALL">Ramo: Todos</option>
+                            </select>
+                            <select id="f-main-group" class="form-select form-select-sm border-info custom-filter-width">
+                                <option value="ALL">Grupo: Todos</option>
+                            </select>
+                        </div>
+
+                        <div class="text-end px-3 border-end">
+                            <p class="text-muted mb-0 x-small text-uppercase font-weight-bold">Total Prima</p>
+                            <span id="display-total-amount" class="font-weight-bold text-dark h6 mb-0">$ 0</span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2" id="budget-closed-actions-container">
+                            
+                            <button id="btn-budget-cerrado-GenPdf" class="btn btn-outline-danger btn-sm px-3 shadow-sm d-flex align-items-center">
+                                <i class="fas fa-file-pdf me-2"></i> Generar PDF
+                            </button>
+
+                            <button id="btn-activate-new-official" class="btn btn-primary btn-sm px-4 shadow-sm animate-pulse d-flex align-items-center">
+                                <i class="fas fa-check-circle me-2"></i> Activar Presupuesto
+                            </button>
+                            
+                        </div>
+                    </div>
+
+                </div>
+                <h6 class="m-0 font-weight-bold text-dark">
+                    <i class="fas fa-chart-pie me-2"></i>Composición de Cartera por Dimensión
+                </h6>
+                <div id="row-tortas-closed" class="mb-4" style="display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; gap: 15px; width: 100%;">
+                    <div style="flex: 1; min-width: 0; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #eee;">
+                        <div style="padding: 8px; text-align: center; border-bottom: 1px solid #f8f9fc;">
+                            <h6 style="margin: 0; color: #4e73df; font-weight: bold; font-size: 0.8rem;">Por Aseguradora</h6>
+                        </div>
+                        <div style="height: 220px; padding: 10px;">
+                            <canvas id="c-pie-insur"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="flex: 1; min-width: 0; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #eee;">
+                        <div style="padding: 8px; text-align: center; border-bottom: 1px solid #f8f9fc;">
+                            <h6 style="margin: 0; color: #1cc88a; font-weight: bold; font-size: 0.8rem;">Por Ramo</h6>
+                        </div>
+                        <div style="height: 220px; padding: 10px;">
+                            <canvas id="c-pie-ramos"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="flex: 1; min-width: 0; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #eee;">
+                        <div style="padding: 8px; text-align: center; border-bottom: 1px solid #f8f9fc;">
+                            <h6 style="margin: 0; color: #36b9cc; font-weight: bold; font-size: 0.8rem;">Por Grupo</h6>
+                        </div>
+                        <div style="height: 220px; padding: 10px;">
+                            <canvas id="c-pie-groups"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-light py-3">
+                                <h6 class="m-0 font-weight-bold text-dark">
+                                    <i class="fas fa-chart-bar me-2"></i>Flujo Mensual de Producción
+                                </h6>
+                            </div>
+                            <div class="card-body" style="height:350px;">
+                                <canvas id="c-main-bar-seasonality"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-4" id="row-commission-share-container">
+                    <div class="col-12">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-light py-3 d-flex align-items-center justify-content-between">
+                                <h6 class="m-0 font-weight-bold text-dark">
+                                    <i class="fas fa-percentage me-2 text-warning"></i>Distribución de la Meta de Comisiones (Margen vs. Agentes)
+                                </h6>
+                                <span class="badge bg-secondary px-2 py-1 small text-white">Análisis de Dispersión</span>
+                            </div>
+                            
+                            <div class="card-body" style="height: 350px;">
+                                <canvas id="c-closed-commission-share"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>                
+
+            </div>
+
+        </div>
+
+
+        <div id="budget-detail-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+            <div class="modal-content" style="background-color: white; padding: 20px; border-radius: 8px; width: 80%; max-width: 900px; max-height: 900vh; overflow-y: auto; position: relative;">
+                <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px;">
+                    <h2 id="budget-detail-title" style="margin: 0; color: var(--primary-color);">Detalle del Presupuesto</h2>
+                    <span class="close-modal" style="cursor: pointer; font-size: 24px; font-weight: bold;" onclick="document.getElementById('budget-detail-modal').style.display='none'">&times;</span>
+                </div>
+                <div id="budget-detail-content" style="margin-top: 20px;">
+                    </div>
+                <div style="margin-top: 20px; text-align: right;">
+                    <button class="button-secondary" onclick="document.getElementById('budget-detail-modal').style.display='none'">Cerrar Ventana</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="modal-view-budget" class="modal-custom" style="display: none;">
+            <div class="modal-content-custom">
+                <div class="modal-header">
+                    <h3><i class="fas fa-search-dollar"></i> Auditoría de Presupuesto</h3>
+                    <button onclick="document.getElementById('modal-view-budget').style.display='none'" class="close-btn">&times;</button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="audit-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Grupo</th>
+                                    <th>Ramo</th>
+                                    <th>Tipo</th>
+                                    <th>Aseguradora</th>
+                                    <th>Agente</th>
+                                    <th class="text-end">Total Anual</th>
+                                    <th class="text-center">Inspección</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-details-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="floating-inspection-window" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 12000; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
+            
+            <div style="width: 380px; background: white; border-radius: 12px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); overflow: hidden; animation: fadeIn 0.3s ease;">
+                
+                <div style="background: #2c3e50; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+                    <h6 style="margin: 0; font-size: 0.95rem; font-weight: 600;">
+                        <i class="fas fa-search-dollar me-2 text-info"></i> Inspección Detallada
+                    </h6>
+                    <button onclick="document.getElementById('floating-inspection-window').style.display='none'" 
+                            style="background: none; border: none; color: white; cursor: pointer; font-size: 1.4rem; line-height: 1;">&times;</button>
+                </div>
+
+                <div id="inspection-header-info" style="background: #f8f9fa; padding: 15px; border-bottom: 1px solid #eee; font-size: 0.75rem; color: #555; line-height: 1.4;">
+                    </div>
+
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="background: #ffffff; position: sticky; top: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                            <tr>
+                                <th style="padding: 10px 20px; text-align: left; font-size: 0.7rem; color: #999; text-transform: uppercase;">Mes</th>
+                                <th style="padding: 10px 20px; text-align: right; font-size: 0.7rem; color: #999; text-transform: uppercase;">Monto Meta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inspection-table-body">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div style="background: #ffffff; padding: 20px; border-top: 2px solid #f1f3f5; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.75rem; color: #888; font-weight: 700;">TOTAL CALCULADO:</span>
+                        <span id="inspection-total-sum" style="font-size: 1.25rem; font-weight: 900; letter-spacing: -0.5px;">
+                            $0.00
+                        </span>
+                    </div>
+                    <div id="inspection-status-tag" style="font-size: 0.65rem; text-align: right; font-weight: 800; letter-spacing: 0.5px;">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px) scale(0.98); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+        </style>
+
+        <div id="agent-magement-section" class="section">
+            <h2>Gestion General de Agentes</h2>
+            <div class="tab-buttons">
+                    <button class="back-to-dashboard-btn" style="margin-bottom: 0rem;">Volver al Dashboard</button>
+                    <button id="nav-agents">Añadir Agentes</button>
+                    <button id="nav-agentPaidcommissions"> Liquidacion de Comisiones </button>
+                    <button id="nav-agent-paid-statement">Estado de Cuenta Agentes</button>
+            </div>
+        </div>
+
+        <div id="agents-section" class="section">
+            <h2>Gestion de Agentes</h2>
+            <div class="tab-buttons">
+                <button class="back-to-dashboard-btn" style="margin-bottom: 1rem;">Volver al Dashboard</button>
+                <button id="agent-add-tab" class="active">Añadir Agente</button>
+                <button id="agent-view-tab">Ver Agente</button>
+            </div>
+            <div id="agent-add-content" class="tab-content active">
+                <form id="add-agent-form">
+                    <div>
+                        <label for="agent-id">ID del Cliente</label>
+                        <input type="text" id="agent-id" placeholder="AG-001" required>
+                    </div>
+                    <div>
+                        <label for="agent-name">Nombre Completo</label>
+                        <input type="text" id="agent-name" placeholder="Juan Pérez" required>
+                    </div>
+                    <div>
+                        <label for="agent-phone">Teléfono</label>
+                        <input type="text" id="agent-phone" placeholder="555-1234">
+                    </div>
+                    <div>
+                        <label for="agent-email">Email</label>
+                        <input type="email" id="agent-email" placeholder="juan.perez@email.com">
+                    </div>
+
+                    <div>
+                        <label for="agent-commission-percent">% Comisión Agente</label>
+                        <input type="number" id="agent-commission-percent" placeholder="Ej. 50" min="0" max="100" step="0.01" required>
+                    </div>
+
+                    <div class="full-width">
+                        <label for="agent-address">Dirección</label>
+                        <textarea id="agent-address" rows="3"></textarea>
+                    </div>
+                    <div class="full-width">
+                        <label for="agent-group">Grupo del Agent</label>
+                        <textarea id="agent-group" rows="1"></textarea>
+                    </div>                    
+                    <div class="full-width">
+                        <button type="submit">Añadir Agente</button>
+                    </div>
+                </form>
+            </div>
+            <div id="agent-view-content" class="tab-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>% Comisión</th> 
+                            <th>Grupo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="agent-table-body">
+                        </tbody>
+                </table>
+            </div>
+            <div id="edit-agent-form" class="tab-content" style="display: none;">
+                <h3>Editar Agente</h3>
+                <form id="edit-agent-form-element">
+                    <div>
+                        <label for="edit-agent-id">ID del Agente</label>
+                        <input type="text" id="edit-agente-id" disabled>
+                    </div>
+                    <div>
+                        <label for="edit-agent-name">Nombre Completo</label>
+                        <input type="text" id="edit-agente-name" required>
+                    </div>
+                    <div>
+                        <label for="edit-agent-id-number">Número de Identificación</label>
+                        <input type="text" id="edit-agente-id-number">
+                    </div>
+                    <div>
+                        <label for="edit-agent-phone">Teléfono</label>
+                        <input type="text" id="edit-agente-phone">
+                    </div>
+                    <div>
+                        <label for="edit-agent-email">Email</label>
+                        <input type="email" id="edit-agente-email">
+                    </div>
+
+                    <div>
+                        <label for="edit-agent-commission-percent">% Comisión Agente</label>
+                        <input type="number" id="edit-agent-commission-percent" placeholder="50" min="0" max="100" step="0.01" required>
+                    </div>
+
+                    <div class="full-width">
+                        <label for="edit-agent-address">Dirección</label>
+                        <textarea id="edit-agente-address" rows="3"></textarea>
+                    </div>
+
+                    <div class="full-width">
+                        <label for="edit-agent-group">Grupo del Agente</label>
+                        <textarea id="edit-agente-group" rows="1"></textarea>
+                    </div>
+
+                    <div class="full-width">
+                        <button type="submit">Guardar Cambios</button>
+                        <button type="button" class="back-to-agent-btn">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+        <div id="agent-paidment-commissions-section" class="section">
+            <h2>Liquidación de Comisiones a Agentes</h2>
+            
+            <div class="filter-controls-container">
+                <h3>Filtros de Comisiones Pendientes</h3>
+                <div class="filters-grid">
+
+                    <div>
+                        <label for="filter-group-commission">Grupo de Agentes</label>
+                        <select id="filter-group-commission" class="form-control">
+                            <option value="todos">Todos los Grupos</option>
+                            </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-agent-commission">Agente</label>
+                        <select id="filter-agent-commission" class="form-control">
+                            <option value="todos">Todos los Agentes</option>
+                            </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="commissions-pending-container">
+                <div class="kpi-group" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
+                    <div class="kpi-card" style="background-color: var(--primary-light);">
+                        <h4>Comisión Total Seleccionada</h4>
+                        <p id="commission-total-sum">$0.00</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h4>Acciones</h4>
+                        <button id="btn-liquidate-selected" class="success-btn">
+                            <i class="fas fa-money-check-alt"></i> Liquidar Seleccionadas
+                        </button>
+                    </div>
+                </div>
+
+                <h3>Comisiones Pendientes de Liquidación de Recibos Pagados</h3>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="check-all-commissions" style="cursor: pointer;" title="Seleccionar/Deseleccionar todo">
+                                </th>
+                                <th>Grupo</th>
+                                <th>Agente</th>
+                                <th>Póliza ID</th>
+                                <th>Recibo N°</th>
+                                <th>Fecha Pago Recibo</th>
+                                <th>Prima Recibo</th>
+                                <th>% Comisión (Empresa)</th>
+                                <th>Monto Comisión (Empresa)</th>
+                                <th> % Comision Agente</th>
+                                <th>Comisión a Pagar (Agente)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="commission-pending-table-body">
+                            <tr><td colspan="9" class="text-center">Seleccione un Agente o Cargue datos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="agent-paidstatement-section" class="section" >
+            <h2>Estado de Cuenta de Agentes</h2>
+
+            <div class="tab-buttons">
+                <button class="btn btn-secondary mb-3 back-to-dashboard-btn">
+                    <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                </button>
+                <button id="export-pdf-btn" class="btn btn-primary" style="background-color: #dc3545; border-color: #dc3545; margin-left: 15px;">
+                    <i class="fas fa-file-pdf"></i> Exportar a PDF
+                </button>
+            </div>
+            
+            <div class="filter-grid card">
+                <h4 class="card-header"><i class="fas fa-filter"></i> Filtros de Búsqueda</h4> 
+                <div class="card-body">
+                    <form id="commission-filter-form" class="form-grid">
+                        
+                        <div class="form-group">
+                            <label for="filter-group">Grupo</label>
+                            <select id="filter-group-statement" class="form-control">
+                                <option value="">Todos los Grupos</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-agent">Agente</label>
+                            <select id="filter-agent-statement" class="form-control">
+                                <option value="">Todos los Agentes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-commission-statement-status">Estatus Comisión Agente</label>
+                            <select id="filter-commission-statement-status" class="form-control">
+                                <option value="">Todos los Estatus</option>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Pagado">Pagado</option>
+                                <option value="Anulado">Anulado</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-date-from">Fecha de Estatus (Desde)</label>
+                            <input type="date" id="filter-date-from" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-date-to">Fecha de Estatus (Hasta)</label>
+                            <input type="date" id="filter-date-to" class="form-control">
+                        </div>
+
+                        <div class="form-group action-button-container">
+                            <button type="button" id="btn-generate-statement">
+                                <i class="fas fa-search"></i> Aplicar Filtros
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <div id="commission-statement-summary" class="summary-box">
+                <h4 id="total-receipts-count">Recibos Encontrados: 0</h4> 
+                <h4 id="total-statement-amount">Total Comisiones Filtradas: $0.00</h4>
+            </div>
+
+            <div id="commission-statement-results" class="mt-4">
+                <div class="loading-indicator">
+                    <i class="fas fa-info-circle"></i> 
+                </div>
+            </div>
+        </div>        
+
+        <div id="reciepts-management-section" class="section">
+            <h2>Gestion General de Recibos</h2>
+
+            <div class="tab-buttons">
+                    <button class="back-to-dashboard-btn" style="margin-bottom: 0rem;">Volver al Dashboard</button>
+                    <button id="add-receipts">Gestion Crear Recibo</button>
+                    <button id="reciepts-alerts">Alertas de Recibos</button>
+            </div>
+
+
+        </div>
+
+        <div id="add-receipt-section" class="section">
+            <h2>Añadir Nuevo Recibo a Póliza</h2>
+            <form id="add-receipt-form">
+                <div class="receipt-form-container"><!--div class="form-grid"-->
+                    
+                    <h3>Datos del Recibo a Crear</h3>
+                    <div class="receipt-grid">
+                        <div class="full-width">
+                            <label for="new-receipt-poliza">Póliza Existente</label>
+                            <select id="new-receipt-poliza" required>
+                                <option value="">-- Seleccione una Póliza --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="new-receipt-numero">Número de Recibo</label>
+                            <input type="text" id="new-receipt-numero" required>
+                        </div>
+                        <div>
+                            <label for="new-receipt-monto">Monto del Recibo (Prima)</label>
+                            <input type="number" id="new-receipt-monto" min="0" step="0.01" required>
+                        </div>
+                        <div>
+                            <label for="new-receipt-estatus">Estatus del Recibo</label>
+                            <select id="new-receipt-estatus" required>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Pagado">Pagado</option>
+                                <option value="Anulado">Anulado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="new-receipt-fecha-estatus">Fecha Estatus Recibo</label>
+                            <input type="date" id="new-receipt-fecha-estatus">
+                        </div>
+
+                        <div>
+                            <label for="new-receipt-agent-paid-pct">% Comisión Pagada a Agente</label>
+                            <input type="number" id="new-receipt-agent-paid-pct" min="0" max="100" step="0.01" required>
+                        </div>
+                        <div>
+                            <label for="new-receipt-agent-paid-status">Estatus Pago Comisión Agente</label>
+                            <select id="new-receipt-agent-paid-status" required>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Pagado">Pagado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="new-receipt-agent-paid-date">Fecha Pago Comisión Agente</label>
+                            <input type="date" id="new-receipt-agent-paid-date">
+                        </div>
+
+                        <div>
+                            <label for="new-receipt-agent-paid-comission">Comisión Calculada ($)</label>
+                            <input type="text" id="new-receipt-agent-paid-comission" value="0.00" readonly>
+                        </div>
+
+                    </div>
+
+                    <div id="receipt-collective-movements" style="display: none; background-color: #f9f9f9; border: 1px dashed #007bff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <h3 style="color: #007bff; margin-top: 0;"><i class="fas fa-users-cog"></i> Movimientos de Colectivo (CSV)</h3>
+                        <div class="receipt-grid">
+                            <div>
+                                <label for="csv-altas-file"><strong>Archivo de ALTAS (Nuevos)</strong></label>
+                                <input type="file" id="csv-altas-file" accept=".csv" class="form-control">
+                                <small>Los certificados se sumarán a la base actual.</small>
+                            </div>
+                            <div>
+                                <label for="csv-bajas-file"><strong>Archivo de BAJAS (Inactivos)</strong></label>
+                                <input type="file" id="csv-bajas-file" accept=".csv" class="form-control">
+                                <small>Indique los IDs/Cédulas para inactivar.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h3>Datos para el Recibo desde Polizas</h3>
+                    <div class="receipt-grid">
+                        <div class="read-only-field">
+                            <label for="auto-id-poliza">ID Póliza (Auto)</label>
+                            <input type="text" id="auto-id-poliza" readonly>
+                        </div>
+                        <div class="read-only-field">
+                            <label for="auto-fecha-inicio">Fecha Inicio Póliza (Auto)</label>
+                            <input type="text" id="auto-fecha-inicio" readonly> </div>
+                        <div class="read-only-field">
+                            <label for="auto-ramo">Ramo (Auto)</label>
+                            <input type="text" id="auto-ramo" readonly>
+                        </div>
+                        <div class="read-only-field">
+                            <label for="auto-tipo-poliza">Tipo Póliza (Auto)</label>
+                            <input type="text" id="auto-tipo-poliza" readonly>
+                        </div>
+                        <div class="read-only-field">
+                            <label for="auto-estatus-poliza">Estatus Póliza (Auto)</label>
+                            <input type="text" id="auto-estatus-poliza" readonly>
+                        </div>
+                        <div class="read-only-field">
+                            <label for="auto-id-aseguradora">ID Aseguradora (Auto)</label>
+                            <input type="text" id="auto-id-aseguradora" readonly>
+                        </div>
+                        <div class="read-only-field">
+                            <label for="auto-id-agente">ID Agente (Auto)</label>
+                            <input type="text" id="auto-id-agente" readonly>
+                        </div>
+                        <div class="read-only-field">
+                            <label for="auto-id-cliente">ID Cliente (Auto)</label>
+                            <input type="text" id="auto-id-cliente" readonly>
+                        </div>
+                        <div class="read-only-field">
+                            <label for="auto-comision-pct">% Comisión Base (Auto)</label>
+                            <input type="text" id="auto-comision-pct" readonly>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="full-width action-btn primary-btn" id="save-new-receipt-btn">Guardar Nuevo Recibo</button>
+            </form>
+        </div>
+
+        <div id="alerts-section" class="section">
+            <header class="page-header">
+                <button class="back-to-dashboard-btn" style="margin-bottom: 1rem;">← Volver al Dashboard</button>
+                <h2>Alertas de Recibos Pendientes</h2>
+            </header>
+
+            <div class="row mb-3 d-flex flex-wrap" id="filters-container" style="gap: 10px; align-items: flex-end;">
+                <div class="filter-item">
+                    <label class="small fw-bold">Aseguradora</label>
+                    <select id="filter-aseguradora" class="form-select"><option value="">Aseguradora</option></select>
+                </div>
+                <div class="filter-item">
+                    <label class="small fw-bold">Ramo</label>
+                    <select id="alert-filter-ramo" class="form-select"><option value="">Ramo</option></select>
+                </div>
+                
+
+                <div id="admin-filters" class="d-none" style="gap: 10px;">
+                    <div class="filter-item">
+                        <label class="small fw-bold text-primary">Grupo</label>
+                        <select id="filter-grupo" class="form-select"><option value="">Todos los Grupos</option></select>
+                    </div>
+                    <div class="filter-item">
+                        <label class="small fw-bold text-primary">Agente</label>
+                        <select id="filter-agente" class="form-select"><option value="">Todos los Agentes</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pending-receipts-table-container" class="table-container">
+                </div>
+        
+            <div class="table-actions mt-4">
+                <div class="date-input-container">
+                    <label for="status-date-picker fw-bold">Fecha del Estatus:</label>
+                    <input type="date" id="status-date-picker" class="form-control d-inline-block w-auto">
+                </div>
+
+                <div class="button-group">
+                    <button id="send-email-btn" class="action-btn email-btn" title="Enviar correos">
+                        <i class="fas fa-envelope"></i> Enviar Email(s)
+                    </button>
+                    <button id="mark-paid-btn" class="action-btn success-btn" title="Marcar como 'Pagado'">
+                        <i class="fas fa-check-circle"></i> Marcar como Pagado
+                    </button>
+                    <button id="mark-voided-btn" class="action-btn warning-btn" title="Marcar como 'Anulado'">
+                        <i class="fas fa-times-circle"></i> Marcar como Anulado
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="clients-section" class="section">
+            <h2>Gestión de Clientes</h2>
+            <div class="tab-buttons">
+
+                <button class="back-to-dashboard-btn" style="margin-bottom: 1rem;">Volver al Dashboard</button>
+                <button id="clients-add-tab" class="active">Añadir Cliente</button>
+                <button id="clients-view-tab">Ver Clientes</button>
+                <button id="clients-AgtChg-tab">Cambio de Agente</button>
+
+            </div>
+
+            <div id="clients-add-content" class="tab-content active">
+                <form id="add-client-form" class="tab-content" style="display: none">
+                    <h3><i class="fas fa-user-plus"></i> Nuevo Cliente</h3>
+                    
+                    <div >
+                        <label for="client-id">ID del Cliente</label>
+                        <input type="text" id="client-id" placeholder="C-001" required>
+                    </div>
+                    <div >
+                        <label for="client-name">Nombre Completo</label>
+                        <input type="text" id="client-name" placeholder="Juan Pérez" required>
+                    </div>
+                    <div>
+                        <label for="client-phone">Teléfono</label>
+                        <input type="text" id="client-phone" placeholder="555-1234">
+                    </div>
+                    <div >
+                        <label for="client-email">Email</label>
+                        <input type="email" id="client-email" placeholder="juan.perez@email.com">
+                    </div>
+                    <div >
+                        <label for="client-agent">Agente Encargado</label>
+                        <select id="client-agent" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; height: 40px; background-color: #fff;">
+                            <option value="">Cargando agentes...</option>
+                        </select>
+                    </div>
+
+                    <div class="full-width">
+                        <label for="client-address">Dirección</label>
+                        <textarea id="client-address" rows="3"></textarea>
+                    </div>
+                    <div class="full-width">
+                        <button type="submit">Añadir Cliente</button>
+                    </div>
+                </form>
+            </div>
+            <div id="clients-view-content" class="tab-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clients-table-body">
+                        </tbody>
+                </table>
+            </div>
+            <div id="edit-client-form" class="tab-content" style="display: none;">
+                <h3><i class="fas fa-user-edit"></i> Editar Información del Cliente</h3>
+                <form id="edit-client-form-element" class="data-form">
+                    <div class="form-group">
+                        <label for="edit-client-id">Código de Cliente (No editable)</label>
+                        <input type="text" id="edit-client-id" name="edit-client-id" readonly style="background: #eee;">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-client-name">Nombre Completo</label>
+                        <input type="text" id="edit-client-name" name="edit-client-name" required placeholder="Ej: Juan Pérez">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-client-id-number">Número de Identificación (DNI/RUC)</label>
+                        <input type="text" id="edit-client-id-number" name="edit-client-id-number" placeholder="Documento de identidad">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-client-phone">Teléfono de Contacto</label>
+                        <input type="text" id="edit-client-phone" name="edit-client-phone" placeholder="+58 ...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-client-email">Correo Electrónico</label>
+                        <input type="email" id="edit-client-email" name="edit-client-email" placeholder="correo@ejemplo.com">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="edit-client-address">Dirección de Habitación/Oficina</label>
+                        <textarea id="edit-client-address" name="edit-client-address" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-actions full-width" style="margin-top: 20px;">
+                        <button type="submit" class="action-btn primary-btn">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                        <button type="button" class="action-btn back-to-clients-btn">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+
+            <div id="clients-AgtChg-content" class="tab-content">
+                
+                <form id="client-AgtChg-form" class="data-form">
+                    <h3><i class="fas fa-user-edit"></i> Cambio de Agente para Cliente</h3>
+
+                    <div>
+                        <label for="client-AgtChg-search">Búsqueda de Cliente</label>                        
+                        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                            <input type="search" id="client-AgtChg-search" placeholder="Ingrese ID o Nombre del Cliente" required>
+                            <button type="submit" style="width: min-content; margin-top: 0px;">Buscar</button>
+                        </div>
+                    </div>
+                </form> <div id="client-AgtChg-search-results"></div>
+                
+                <hr style="border: 0; height: 1px; background: #ccc; margin: 20px 0;">
+
+                <form id="client-AgtChg-edit-form" class="data-form">
+                    <div>
+                        <label for="client-AgtChg-id">ID del Cliente</label>
+                        <input type="text" id="client-AgtChg-id" readonly placeholder="C-XXX">
+                    </div>
+                    
+                    <div>
+                        <label for="client-AgtChg-name">Nombre Completo</label>
+                        <input type="text" id="client-AgtChg-name" readonly placeholder="Nombre del cliente">
+                    </div>
+                    
+                    <div>
+                        <label for="client-AgtChg-agent">Agente Encargado Actual</label>
+                        <input type="text" id="client-AgtChg-agent" readonly placeholder="AGT-XXX">
+                    </div>
+                    
+                    <div>
+                        <label for="client-AgtChg-Newagent">Nuevo Agente Encargado</label>
+                        <select id="client-AgtChg-Newagent" required>
+                            <option value="">-- Seleccione el nuevo agente --</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button type="button" id="btn-submit-AgtChg" class="btn-primary">Guardar Cambio de Agente</button>
+                    </div>
+                </form>
+            </div>
+
+
+        </div>
+
+        <div id="insurers-section" class="section">
+            <h2>Gestión de Aseguradoras</h2>
+            <div class="tab-buttons">
+                <button class="back-to-dashboard-btn" style="margin-bottom: 1rem;">Volver al Dashboard</button>
+                <button id="insurers-add-tab" class="active">Añadir Aseguradora</button>
+                <button id="insurers-view-tab">Ver Aseguradoras</button>
+            </div>
+            <div id="insurers-add-content" class="tab-content active">
+                <form id="add-insurer-form">
+                
+                    <div>
+                        <label for="insurer-id">ID de la Aseguradora</label>
+                        <input type="text" id="insurer-id" placeholder="A-001" required>
+                    </div>
+                    <div>
+                        <label for="insurer-name">Nombre de la Aseguradora</label>
+                        <input type="text" id="insurer-name" placeholder="Seguros del Futuro S.A." required>
+                    </div>
+                    <div>
+                        <label for="insurer-contact">Persona de Contacto</label>
+                        <input type="text" id="insurer-contact" placeholder="María López">
+                    </div>
+                    <div>
+                        <label for="insurer-phone">Teléfono de Contacto</label>
+                        <input type="text" id="insurer-phone" placeholder="555-5678">
+                    </div>
+                    <div> <label for="insurer-email">Email de Contacto</label>
+                        <input type="email" id="insurer-email" placeholder="contacto@aseguradora.com" required>
+                    </div>
+                    <div class="full-width">
+                        <button type="submit">Añadir Aseguradora</button>
+                    </div>
+                </form>
+            </div>
+            <div id="insurers-view-content" class="tab-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Teléfono</th>
+                            <th>Email</th>
+                            <th>Dirección</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="insurers-table-body"></tbody> 
+                </table>
+            </div>
+            <div id="edit-insurer-form" class="tab-content" style="display: none;">
+                <h3>Editar Aseguradora</h3>
+                <form id="edit-insurer-form-element">
+                    <div>
+                        <label for="edit-insurer-id">ID de la Aseguradora</label>
+                        <input type="text" id="edit-insurer-id" disabled>
+                    </div>
+                    <div>
+                        <label for="edit-insurer-name">Nombre de la Aseguradora</label>
+                        <input type="text" id="edit-insurer-name" required>
+                    </div>
+                    <div>
+                        <label for="edit-insurer-contact">Persona de Contacto</label>
+                        <input type="text" id="edit-insurer-contact">
+                    </div>
+                    <div>
+                        <label for="edit-insurer-phone">Teléfono de Contacto</label>
+                        <input type="text" id="edit-insurer-phone">
+                    </div>
+                    <div>
+                        <label for="edit-insurer-email">Email de Contacto</label>
+                        <input type="email" id="edit-insurer-email">
+                    </div>
+                    <div>
+                        <label for="edit-insurer-address">Dirección</label>
+                        <input type="text" id="edit-insurer-address">
+                    </div>
+                    <div class="full-width">
+                        <button type="submit">Guardar Cambios</button>
+                        <button type="button" class="back-to-insurers-btn">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+        <div id="policies-management-section" class="section">
+            <h2>Gestion General de Polizas</h2>
+            <div class="tab-buttons">
+                <button class="back-to-dashboard-btn" style="margin-bottom: 0rem;">Volver al Dashboard</button>
+                <button id="nav-policies">Gestión de Pólizas</button>
+                <button id="nav-vencimiento">Gestion de Vencimientos</button>                
+            </div>
+        </div>
+
+        <div id="policies-section" class="section">
+            <h2>Gestión de Pólizas</h2>
+            <div class="tab-buttons">
+                <button class="back-to-dashboard-btn" style="margin-bottom: 1rem;" >← Volver al Dashboard</button>
+                <button id="policies-add-tab">Nueva Póliza</button>
+                <button id="policies-view-tab">Ver Listado</button>
+            </div>
+        
+            <div id="policies-add-content" class="tab-content" style="display: none;">
+                <div class="add-ramo-container">
+                    <div>
+                        <label for="new-ramo-input">Añadir Nuevo Ramo</label>
+                        <input type="text" id="new-ramo-input" placeholder="Ej. Fianzas">
+                    </div>
+                    <button id="add-ramo-btn">Añadir</button>
+                </div>
+
+                <form id="add-policy-form">
+                    <div>
+                        <label for="policy-id">ID de la Póliza</label>
+                        <input type="text" id="policy-id" name="id_poliza" placeholder="P-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="policy-type">Tipo de Póliza</label>
+                        <select id="policy-type" name="tipo_poliza" required>
+                            <option value="Individual">Individual</option>
+                            <option value="Colectiva">Colectiva</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="policy-client">Cliente:</label>
+                        <div style="display: flex; gap: 5px;">
+                            <select id="policy-client" name="policy-client" required>
+                                <option value="">Seleccione un Cliente</option>
+                            </select>
+                            <button type="button" id="btn-quick-add-client" class="icon-btn success-btn" title="Nuevo Cliente">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="policy-insurer">ID de la Aseguradora</label>
+                        <select id="policy-insurer" name="id_aseguradora" required></select>
+                    </div>
+
+                    <div>
+                        <label for="policy-ramo">Ramo</label>
+                        <select id="policy-ramo" name="ramo" required></select>
+                    </div>
+                    <div>
+                        <label for="policy-agent">Agente (Comisionista)</label>
+                        <select id="policy-agent" name="id_agente" required></select>
+                    </div>
+
+                    <div>
+                        <label for="policy-start-date">Fecha de Inicio</label>
+                        <input type="date" id="policy-start-date" name="fecha_inicio" required>
+                    </div>
+                    <div>
+                        <label for="policy-end-date">Fecha de Vencimiento</label>
+                        <input type="date" id="policy-end-date" name="fecha_vencimiento" required>
+                    </div>
+
+                    <div>
+                        <label for="policy-premium">Valor de la Prima</label>
+                        <input type="number" id="policy-premium" name="prima" step="0.01" min="0" required>
+                    </div>
+                    <div>
+                        <label for="policy-commission">Comisión (%)</label>
+                        <input type="number" id="policy-commission" name="comision_pct" step="0.01" min="0" required>
+                    </div>
+
+                    <div>
+                        <label for="policy-receipt-number">N° de Recibo</label>
+                        <input type="text" id="policy-receipt-number" name="nro_recibo" placeholder="RC-12345">
+                    </div>
+                    <div>
+                        <label for="policy-receipt-amount">Monto Recibo</label>
+                        <input type="number" id="policy-receipt-amount" name="monto_recibo" step="0.01" min="0">
+                    </div>
+
+                    <div>
+                        <label for="policy-receipt-status">Estatus Recibo</label>
+                        <select id="policy-receipt-status" name="estatus_recibo">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Pagado">Pagado</option>
+                            <option value="Anulado">Anulado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="policy-receipt-status-date">Fecha Estatus Recb.</label>
+                        <input type="date" id="policy-receipt-status-date" name="fecha_estatus_recibo">
+                    </div>
+
+                    <div id="individual-cert-container">
+                        <label for="individual-cert-id">ID Licencia</label>
+                        <input type="text" id="individual-cert-id" name="id_licencia" placeholder="C-001">
+                    </div>
+
+                    <div id="collective-policy-info" class="full-width" style="display:none; background: #f0f4f8; padding: 15px; border-radius: 8px; border: 2px dashed #3498db; margin-top: 10px;">
+                        <p style="color: #2c3e50; font-weight: bold;">Carga masiva de certificados (CSV)</p>
+                        <p style="font-size: 0.8em; color: #555;">Estructura: id_certificado, nombre_asegurado, inicio, vencimiento, monto</p>
+                        <input type="file" id="collective-file-upload" accept=".csv" style="margin-top: 10px;">
+                        <div id="collective-file-status"></div>
+                    </div>
+
+                    <div class="full-width">
+                        <label for="policy-notes">Observaciones</label>
+                        <textarea id="policy-notes" name="observaciones" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="full-width">
+                        <button type="submit">Añadir Póliza</button>
+                    </div>
+                </form>
+
+                
+            </div>
+
+
+
+        <!-- Modal para Registro Rápido -->
+        <div id="quick-client-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <h4 style="margin-top: 0; color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px;">
+                    <i class="fas fa-user-shield"></i> Registro Rápido de Cliente
+                </h4>
+                
+                <form id="quick-client-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                    <input type="text" id="q-client-id" placeholder="Cédula/RIF/RUC/RNC" required 
+                        style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                    
+                    <input type="text" id="q-client-name" placeholder="Nombre Completo" required 
+                        style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                    
+                    <input type="text" id="q-client-phone" placeholder="Teléfono" 
+                        style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                    
+                    <input type="email" id="q-client-email" placeholder="Email" 
+                        style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                    
+                    <input type="text" id="q-client-address" placeholder="Dirección Física" 
+                        style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                    
+                    <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                        <button type="button" class="button-secondary" 
+                                onclick="document.getElementById('quick-client-modal').style.display='none'"
+                                style="padding: 10px 20px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc;">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="button-primary" 
+                                style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            Guardar y Seleccionar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+            <div id="policies-view-content" class="tab-content">
+                <div id="policies-table"></div>
+            </div>
+        </div>
+
+        <div id="policy-detail-section" class="section">
+            <div class="tab-buttons" style="display: block;">
+                <button id="back-to-policies-list-btn">← Volver a Ver Pólizas</button>
+            </div>
+            <div id="policy-detail-content">
+                <h3>Detalles de la Póliza</h3>
+            </div>
+        </div>
+
+        <div id="policy-edit-section" class="section">
+            <div class="tab-buttons" style="display: block;">
+                <button id="back-to-policies-list-from-edit-btn">← Volver a Ver Pólizas</button>
+            </div>
+            <h2>Editar Póliza</h2>
+            <form id="edit-policy-form">
+                <input type="hidden" id="edit-policy-id">
+                <div>
+                    <label for="edit-policy-type">Tipo de Póliza</label>
+                    <select id="edit-policy-type" disabled></select>
+                </div>
+                <div>
+                    <label for="edit-policy-client">ID del Cliente</label>
+                    <select id="edit-policy-client" required></select>
+                </div>
+                <div>
+                    <label for="edit-policy-insurer">ID de la Aseguradora</label>
+                    <select id="edit-policy-insurer" required></select>
+                </div>
+                <div>
+                    <label for="edit-policy-ramo">Ramo</label>
+                    <select id="edit-policy-ramo" required></select>
+                </div>
+
+                <div>
+                    <label for="edit-policy-agent">Agente (Comisionista)</label>
+                    <select id="edit-policy-agent" required>
+                        </select>
+                </div>
+
+                <div>
+                    <label for="edit-policy-start-date">Fecha de Inicio</label>
+                    <input type="date" id="edit-policy-start-date" required>
+                </div>
+                <div>
+                    <label for="edit-policy-end-date">Fecha de Vencimiento</label>
+                    <input type="date" id="edit-policy-end-date" required>
+                </div>
+                <div>
+                    <label for="edit-policy-premium">Valor de la Prima</label>
+                    <input type="number" id="edit-policy-premium" step="0.01" min="0" required>
+                </div>
+                <div>
+                    <label for="edit-policy-commission">Comisión (%)</label>
+                    <input type="number" id="edit-policy-commission" step="0.01" min="0" required>
+                </div>
+                <div>
+                    <label for="edit-policy-receipt-number">N° de Recibo</label>
+                    <input type="text" id="edit-policy-receipt-number">
+                </div>
+                <div>
+                    <label for="edit-policy-receipt-amount">Monto Recibo</label>
+                    <input type="number" id="edit-policy-receipt-amount" step="0.01" min="0">
+                </div>
+                <div>
+                    <label for="edit-policy-receipt-status">Estatus Recibo</label>
+                    <select id="edit-policy-receipt-status">
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Pagado">Pagado</option>
+                        <option value="Anulado">Anulado</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="edit-policy-receipt-status-date">Fecha Estatus Recb.</label>
+                    <input type="date" id="edit-policy-receipt-status-date">
+                </div>
+                <div class="full-width">
+                    <label for="edit-policy-notes">Observaciones</label>
+                    <textarea id="edit-policy-notes" rows="3"></textarea>
+                </div>
+                <div class="full-width">
+                    <button type="submit">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="alertas-section-combined" class="section">
+            <header class="page-header">
+                <button class="back-to-dashboard-btn" style="margin-bottom: 1rem;">← Volver al Dashboard</button>
+                <h2>Próximas Renovaciones y Alertas</h2>
+            </header>
+
+            <div class="table-controls" style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 1.5rem; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                
+                <div class="filter-group-container" style="display: flex; flex-wrap: wrap; gap: 25px; align-items: flex-start; padding: 10px 0;">
+                    
+                    <div class="filter-item" style="display: flex; flex-direction: column; flex: 1; min-width: 180px;">
+                        <label for="policy-filter" style="font-weight: 600; margin-bottom: 8px; color: #444; font-size: 0.9rem;">Vencimiento</label>
+                        <select id="policy-filter" class="filter-select" style="width: 100%; height: 42px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc;">
+                            <option value="all">Todas las Pólizas</option>
+                            <option value="vigentes">Vigentes</option>
+                            <option value="30d">0-30 Días</option>
+                            <option value="60d">0-60 Días</option>
+                            <option value="90d">0-90 Días</option>
+                            <option value="vencidas">Vencidas</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item admin-only" style="display: flex; flex-direction: column; flex: 1; min-width: 180px;">
+                        <label for="admin-filter-aseguradora" style="font-weight: 600; margin-bottom: 8px; color: #444; font-size: 0.9rem;">Aseguradora</label>
+                        <select id="admin-filter-aseguradora" class="filter-select" style="width: 100%; height: 42px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc;"></select>
+                    </div>
+
+                    <div class="filter-item admin-only" style="display: flex; flex-direction: column; flex: 1; min-width: 180px;">
+                        <label for="admin-filter-grupo" style="font-weight: 600; margin-bottom: 8px; color: #444; font-size: 0.9rem;">Grupo</label>
+                        <select id="admin-filter-grupo" class="filter-select" style="width: 100%; height: 42px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc;"></select>
+                    </div>
+
+                    <div class="filter-item admin-only" style="display: flex; flex-direction: column; flex: 1; min-width: 180px;">
+                        <label for="admin-filter-agente" style="font-weight: 600; margin-bottom: 8px; color: #444; font-size: 0.9rem;">Agente</label>
+                        <select id="admin-filter-agente" class="filter-select" style="width: 100%; height: 42px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc;"></select>
+                    </div>
+
+                </div>
+
+                <div class="table-actions" style="display: flex; justify-content: flex-end; border-top: 1px solid #ddd; padding-top: 1rem;">
+                    <button id="send-renewal-email-btn" class="action-btn email-btn" style="min-width: 200px;">
+                        <i class="fas fa-envelope"></i> Enviar Email(s) a seleccionados
+                    </button>
+                </div>
+            </div>
+
+            <div id="policy-alerts-table"></div>
+        </div>
+
+        <div id="recursos-varios-section" class="section">
+            <h2>Recursos Adicionales</h2>
+            <div class="tab-buttons">
+                    <button class="back-to-dashboard-btn" style="margin-bottom: 0rem;">Volver al Dashboard</button>
+                    <button id="nav-generate">Generar Datos de Prueba</button>
+                    <button id="nav-save">Guardar Datos</button>
+                    <button id="nav-load">Cargar Datos</button>
+                    <button id="generate-report-btn">Generar Reporte PDF</button>
+            </div>
+        </div>
+
+        <div id="generate-section" class="section">
+            <h2>Generar Datos de Prueba</h2>
+            <p>Esto generará datos de prueba para Clientes, Aseguradoras y Pólizas.</p>
+            <button id="generate-data-btn">Generar Datos de Prueba</button>
+        </div>
+
+        <div id="save-section" class="section">
+            <h2>Guardar Datos</h2>
+            <p>Guarda el estado actual de la aplicación en un archivo de tu computadora.</p>
+            <button id="save-data-btn">Guardar Datos Ahora</button>
+        
+            <div>----------------------------------</div>
+        
+            <div>
+                <button class="button-primary" id="generate-report-btn">
+                    <i class="fas fa-file-pdf"></i> Generar Reporte PDF
+                </button>
+            </div>
+
+            <div>----------------------------------</div>
+            
+            <div>                     
+                <button id="generate-report-btn">Reporte de Pólizas a Vencer</button>
+            </div>        
+        
+        </div>
+
+        <div id="load-section" class="section">
+            <h2>Cargar Datos</h2>
+            <p>Carga los datos desde un archivo en tu computadora.</p>
+            <button id="load-data-btn">Cargar Datos Desde Archivo</button>
+        </div>
+
+
+        <div id="superi-section" class="section">
+            <h2>Reporte de Comisiones - Superintendencia</h2>
+            <div class="filters-container">
+                <   hr>
+                <div class="filters-grid">
+                    <div>
+                        <label for="superi-filter-year">Año del Reporte</label>
+                        <select id="superi-filter-year"></select>
+                    </div>
+                    <div>
+                        <label for="superi-filter-month">Mes del Reporte</label>
+                        <select id="superi-filter-month">
+                            <option value="1">Enero</option>
+                            <option value="2">Febrero</option>
+                            <option value="3">Marzo</option>
+                            <option value="4">Abril</option>
+                            <option value="5">Mayo</option>
+                            <option value="6">Junio</option>
+                            <option value="7">Julio</option>
+                            <option value="8">Agosto</option>
+                            <option value="9">Septiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="superi-control-panel">
+                    <div class="superi-toolbar-row">
+                        <button id="superi-generate-btn" class="btn-tool btn-primary-tool">
+                            <i class="fas fa-sync-alt"></i> Generar Reporte
+                        </button>
+
+                        <div class="tool-divider"></div>
+                        
+                        <button id="superi-pdf-btn" class="btn-tool btn-outline-red">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
+                        <button id="superi-txt-btn" class="btn-tool btn-outline-green">
+                            <i class="fas fa-file-alt"></i> TXT
+                        </button>
+                        <button id="superi-back-dashboard" class="btn-tool btn-outline-gray">
+                            <i class="fas fa-undo"></i> Volver
+                        </button>
+                    </div>
+                </div>
+
+                <div id="superi-report-results" style="margin-top: 20px;">
+                    <p class="text-muted">Seleccione el periodo y presione "Generar Reporte".</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <div id="login-screen" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9); /* Fondo oscuro semitransparente */
+        z-index: 10000; /* Asegura que esté por encima de todo */
+        justify-content: center;
+        align-items: center;
+    ">
+        <div style="
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            width: 300px;
+        ">
+            <h3 style="color: var(--primary-color);">Iniciar Sesión (Demo)</h3>
+            <p style="font-size: 0.9rem; color: #666;">Usuario: demo / Contraseña: 123</p>
+            <input type="text" id="login-username" placeholder="Usuario" value="demo" style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px;">
+            <input type="password" id="login-password" placeholder="Contraseña" value="123" style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px;">
+            <button id="login-button" style="padding: 10px 20px; background-color: var(--primary-color); color: white; border: none; border-radius: 5px; cursor: pointer;">Entrar</button>
+            <div id="login-message" style="color: var(--danger-color); margin-top: 10px;"></div>
+        </div>
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="scripts.mjs"></script>
+    <script type="module" src="1_Utilities.mjs"></script>
+    <script type="module" src="2_Filters.mjs"></script>
+    <script type="module" src="3_FiltBudg.mjs"></script>
+    <script type="module" src="4_DataMg.mjs"></script>
+    <script type="module" src="5_Clients.mjs"></script>
+    <script type="module" src="6_Carriers.mjs"></script>
+    <script type="module" src="7_Agents.mjs"></script>
+    <script type="module" src="8_Policy.mjs"></script>
+    <script type="module" src="9_Reciepts.mjs"></script>
+    <script type="module" src="10_Budget.mjs"> </script>
+    <script type="module" src="11_LoggingDef.mjs"> </script>
+    <script type="module" src="12_SuperI.mjs"> </script>
+
+
+
+
+</body>
+</html>
